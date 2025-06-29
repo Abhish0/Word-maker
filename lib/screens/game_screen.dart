@@ -155,7 +155,7 @@ class _GameScreenState extends State<GameScreen> {
           Padding(
             padding: const EdgeInsets.all(8),
             child: Text(
-              "Place letters to form words. Last player to complete a word gets the points.",
+              "Place letters to form words. Last player to complete a word gets the points!.",
               style: TextStyle(fontSize: 14),
               textAlign: TextAlign.center,
             ),
