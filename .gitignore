@@ -1,67 +1,94 @@
-# Miscellaneous
+# --------------------------
+# ✅ General/Misc
+# --------------------------
 *.class
 *.log
 *.pyc
 *.swp
+*.tmp
 .DS_Store
 .atom/
-.build/
-.buildlog/
 .history
 .svn/
 .swiftpm/
 migrate_working_dir/
 
-# IntelliJ related
+# --------------------------
+# ✅ IDEs
+# --------------------------
+.idea/
 *.iml
 *.ipr
 *.iws
-.idea/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
+.vscode/  # <-- Comment out if you want to include VS Code settings in Git
 
-# Flutter/Dart/Pub related
-**/doc/api/
-**/ios/Flutter/.last_build_id
+# --------------------------
+# ✅ Flutter/Dart
+# --------------------------
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
-.pub-cache/
+.packages
 .pub/
-/build/
+.pub-cache/
+.buildlog/
+build/
+pubspec.lock  # <-- Optional: remove this line if you want to lock dependency versions
 
-# Symbolication related
+# Flutter-generated docs
+**/doc/api/
+
+# --------------------------
+# ✅ Symbolication/Obfuscation
+# --------------------------
 app.*.symbols
-
-# Obfuscation related
 app.*.map.json
 
-# Android Studio will place build artifacts here
-/android/app/debug
-/android/app/profile
-/android/app/release
+# --------------------------
+# ✅ Android
+# --------------------------
+android/.gradle/
+android/app/build/
+android/local.properties
+android/app/debug/
+android/app/profile/
+android/app/release/
 
-# Flutter
-.dart_tool/
-.packages
-.buildlog/
-pubspec.lock
-
-# Android
-android/.gradle
-android/app/build
-
-# iOS
-ios/Pods
+# --------------------------
+# ✅ iOS
+# --------------------------
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/App.framework
 ios/Flutter/Flutter.framework
 ios/Flutter/Flutter.podspec
+ios/Flutter/Generated.xcconfig
+ios/Runner.xcworkspace
+ios/build/
 
-# VS Code
-.vscode/
-
-# macOS/Linux/Windows
+# --------------------------
+# ✅ macOS
+# --------------------------
+macos/Pods/
+macos/Runner.xcworkspace
+macos/build/
 macos/Flutter/GeneratedPluginRegistrant.swift
-build/
+
+# --------------------------
+# ✅ Windows
+# --------------------------
+windows/build/
+windows/Flutter/generated_plugin_registrant.cc
+
+# --------------------------
+# ✅ Linux
+# --------------------------
+linux/build/
+linux/flutter/
+
+# --------------------------
+# ✅ Web
+# --------------------------
+web/.dart_tool/
+web/build/
