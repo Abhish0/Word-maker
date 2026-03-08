@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'screens/game_screen.dart';
+import 'screens/splash_screen.dart';
 
 void main() => runApp(WordGridGameApp());
 
@@ -11,7 +11,7 @@ class WordGridGameApp extends StatelessWidget {
     return MaterialApp(
       title: 'Word Grid Game',
       debugShowCheckedModeBanner: false,
-      home: GameScreen(),
+      home: SplashScreen(),
     );
   }
 }

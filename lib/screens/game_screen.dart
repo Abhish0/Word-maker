@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../widgets/game_grid.dart';
 import '../widgets/letter_keyboard.dart';
-import '../widgets/player_score_panel.dart';
+import '../widgets/word_history_panel.dart';
+import 'dart:async';
 
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
@@ -15,6 +16,7 @@ class GameScreen extends StatefulWidget {
 class _GameScreenState extends State<GameScreen> {
   static const int gridSize = 10;
 
+  Set<List<int>> tempHighlights = {};
   List<List<String>> grid =
       List.generate(gridSize, (_) => List.generate(gridSize, (_) => ''));
 
@@ -29,7 +31,9 @@ class _GameScreenState extends State<GameScreen> {
   bool isWordsLoaded = false;
 
   final Map<String, Map<String, dynamic>> detectedWords = {};
-  final Set<String> scoredWords = {};
+  final List<Map<String, dynamic>> scoredWords = [];
+
+  bool showHistory = false;
 
   @override
   void initState() {
@@ -83,8 +87,15 @@ class _GameScreenState extends State<GameScreen> {
         for (int end = placedIndex + 1; end <= sequence.length; end++) {
           final word = sequence.sublist(start, end).join();
           if (word.length >= 3 && validWords.contains(word)) {
-            if (scoredWords.contains(word)) continue;
-            scoredWords.add(word);
+            if (scoredWords.any((w) => w['word'] == word)) return;
+
+            final color = _getRandomSoftColor();
+            scoredWords.add({
+              'word': word,
+              'player': currentPlayer,
+              'color': color,
+            });
+
             int points = word.length * 10;
             if (currentPlayer == 1) {
               player1Score += points;
@@ -101,10 +112,15 @@ class _GameScreenState extends State<GameScreen> {
               }
             }
 
-            detectedWords[word] = {
-              'positions': positions,
-              'color': _getRandomSoftColor(),
-            };
+            setState(() {
+              tempHighlights = positions.toSet();
+            });
+
+            Future.delayed(const Duration(milliseconds: 500), () {
+              setState(() {
+                tempHighlights.clear();
+              });
+            });
 
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text('Word "$word" formed! +$points points')),
@@ -114,22 +130,28 @@ class _GameScreenState extends State<GameScreen> {
       }
     }
 
-    // Horizontal segment
     int startCol = col;
-    while (startCol > 0 && grid[row][startCol - 1].isNotEmpty) startCol--;
+    while (startCol > 0 && grid[row][startCol - 1].isNotEmpty) {
+      startCol--;
+    }
     int endCol = col;
-    while (endCol < gridSize - 1 && grid[row][endCol + 1].isNotEmpty) endCol++;
+    while (endCol < gridSize - 1 && grid[row][endCol + 1].isNotEmpty) {
+      endCol++;
+    }
     List<String> horizontalSegment = [];
     for (int c = startCol; c <= endCol; c++) {
       horizontalSegment.add(grid[row][c]);
     }
     checkLineForWords(horizontalSegment, col - startCol, true);
 
-    // Vertical segment
     int startRow = row;
-    while (startRow > 0 && grid[startRow - 1][col].isNotEmpty) startRow--;
+    while (startRow > 0 && grid[startRow - 1][col].isNotEmpty) {
+      startRow--;
+    }
     int endRow = row;
-    while (endRow < gridSize - 1 && grid[endRow + 1][col].isNotEmpty) endRow++;
+    while (endRow < gridSize - 1 && grid[endRow + 1][col].isNotEmpty) {
+      endRow++;
+    }
     List<String> verticalSegment = [];
     for (int r = startRow; r <= endRow; r++) {
       verticalSegment.add(grid[r][col]);
@@ -146,50 +168,77 @@ class _GameScreenState extends State<GameScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Player $currentPlayer's Turn"),
-        backgroundColor: Colors.indigo,
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Text(
-              "Place letters to form words. Last player to complete a word gets the points!.",
-              style: TextStyle(fontSize: 14),
-              textAlign: TextAlign.center,
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(
+                "Player $currentPlayer's Turn",
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
             ),
-          ),
-          Expanded(
-            child: Row(
-              children: [
-                PlayerScorePanel(
-                  name: "Player 1",
-                  score: player1Score,
-                  isCurrent: currentPlayer == 1,
-                ),
-                Expanded(
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text("Player 1: $player1Score",
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: currentPlayer == 1 ? FontWeight.bold : FontWeight.normal,
+                        color: currentPlayer == 1 ? Colors.indigo : Colors.black,
+                      )),
+                  Text("Player 2: $player2Score",
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: currentPlayer == 2 ? FontWeight.bold : FontWeight.normal,
+                        color: currentPlayer == 2 ? Colors.indigo : Colors.black,
+                      )),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: AspectRatio(
+                  aspectRatio: 1,
                   child: GameGrid(
                     grid: grid,
                     selectedRow: selectedRow,
                     selectedCol: selectedCol,
                     onCellTap: _onCellTap,
-                    detectedWords: detectedWords,
+                    tempHighlights: tempHighlights,
                   ),
                 ),
-                PlayerScorePanel(
-                  name: "Player 2",
-                  score: player2Score,
-                  isCurrent: currentPlayer == 2,
-                ),
-              ],
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: LetterKeyboard(onLetterSelected: _onLetterSelected),
-          ),
-        ],
+            GestureDetector(
+              onTap: () => setState(() => showHistory = !showHistory),
+              child: Container(
+                color: Colors.grey.shade200,
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text("Show Words", style: TextStyle(color: Colors.black)),
+                    Icon(showHistory ? Icons.expand_less : Icons.expand_more)
+                  ],
+                ),
+              ),
+            ),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              height: showHistory ? 100 : 0,
+              child: showHistory ? WordHistoryPanel(scoredWords: scoredWords) : null,
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 100),
+              child: LetterKeyboard(onLetterSelected: _onLetterSelected),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,3 +1,4 @@
 {
-    "FSharp.suggestGitignore": false
+    "FSharp.suggestGitignore": false,
+    "cmake.sourceDirectory": "C:/Users/hp/OneDrive/Desktop/WordMaker/word_grid_game/windows"
 }

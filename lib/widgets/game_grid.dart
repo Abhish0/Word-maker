@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-
 class GameGrid extends StatelessWidget {
   final List<List<String>> grid;
   final int? selectedRow;
   final int? selectedCol;
   final void Function(int row, int col) onCellTap;
-  final Map<String, Map<String, dynamic>> detectedWords;
+  final Set<List<int>> tempHighlights;
 
   const GameGrid({
     super.key,
@@ -13,7 +12,7 @@ class GameGrid extends StatelessWidget {
     required this.selectedRow,
     required this.selectedCol,
     required this.onCellTap,
-    required this.detectedWords,
+    required this.tempHighlights,
   });
 
   @override
@@ -30,57 +29,30 @@ class GameGrid extends StatelessWidget {
           int col = index % grid.length;
           String letter = grid[row][col];
 
-          // Find which words this cell is part of
-          List<Color> highlightColors = [];
-          detectedWords.forEach((word, data) {
-            for (List pos in data['positions']) {
-              if (pos[0] == row && pos[1] == col) {
-                highlightColors.add(data['color']);
-                break;
-              }
-            }
-          });
+          bool isHighlighted = tempHighlights.any((pos) => pos[0] == row && pos[1] == col);
 
           return GestureDetector(
             onTap: () => onCellTap(row, col),
-            child: Container(
-              margin: EdgeInsets.all(1),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              margin: const EdgeInsets.all(1),
               decoration: BoxDecoration(
                 color: selectedRow == row && selectedCol == col
-                    ? Colors.yellow.withOpacity(0.3)
-                    : Colors.white,
+                    ? Colors.yellow.withOpacity(0.4)
+                    : isHighlighted
+                        ? Colors.greenAccent.withOpacity(0.5)
+                        : Colors.white,
                 border: Border.all(color: Colors.black12),
               ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Text(
-                    letter,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
+              child: Center(
+                child: Text(
+                  letter,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
                   ),
-                  if (highlightColors.isNotEmpty)
-                    Positioned(
-                      bottom: 2,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: highlightColors.map((color) {
-                          return Container(
-                            width: 6,
-                            height: 6,
-                            margin: EdgeInsets.symmetric(horizontal: 1),
-                            decoration: BoxDecoration(
-                              color: color,
-                              shape: BoxShape.circle,
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                ],
+                ),
               ),
             ),
           );
